@@ -5108,11 +5108,11 @@ function makePlayer(G) {
   // ---------- each frame, before the battle moves ----------
   P.before = real => {
     P.k += clamp((P.active && P.slow ? SLOW : 1) - P.k, -real * 4, real * 4); if (!P.active) return; const s = sim.player;
-    if (edge && !P.menu) { const p = (v, r) => v < 0.12 ? (0.12 - v) / 0.12 * r : v > 0.88 ? -(v - 0.88) / 0.12 * r : 0; look.yaw = ANG(look.yaw + p(edge[0], 2.4) * real); look.pitch = clamp(look.pitch + p(edge[1], 1.4) * real, -1.45, 1.45); }
+    if (TOUCH) edge = null; if (edge && !P.menu) { const p = (v, r) => v < 0.12 ? (0.12 - v) / 0.12 * r : v > 0.88 ? -(v - 0.88) / 0.12 * r : 0; look.yaw = ANG(look.yaw + p(edge[0], 2.4) * real); look.pitch = clamp(look.pitch + p(edge[1], 1.4) * real, -1.45, 1.45); }
     look.kp *= Math.exp(-real * 7); look.ky *= Math.exp(-real * 7);
     if (eAt && performance.now() - eAt > 330) { eAt = 0; takeGun(); } if (flying && sim.myDrone !== flying) droneOver(!!s && flying.mode === 'you'); if (snow > 0 && !P.menu && (snow -= real) <= 0) droneBack(); if (P.night && sim.dark() < 0.12) P.setNight(false);
     if (s && !s.inside && sim.R.hop && !sim.god && !P.menu && !sim.myDrone) {          // nobody can hold a gun perfectly still: worse when tired or under fire, better lying down
-      const t = performance.now() / 1000, steady = I0.breath && !s.puffed, a = ((ads ? 0.0032 : 0.0012) * (1 - Math.min(1.7, s.crouch) * 0.42) + (1 - s.wind) * (ads ? 0.0075 : 0.003) + s.supp * (ads ? 0.0065 : 0.002)) * (steady ? 0.12 : 1); sway = lerp(sway, a, Math.min(1, real * 5)); look.sx = (Math.sin(t * 0.9) * 0.6 + Math.sin(t * 2.1 + 1) * 0.4) * sway; look.sy = (Math.sin(t * 1.25 + 2) * 0.7 + Math.sin(t * 2.9) * 0.3) * sway;
+      const t = performance.now() / 1000, steady = I0.breath && !s.puffed, a = ((ads ? 0.0032 : 0.0012) * (1 - Math.min(1.7, s.crouch) * 0.42) + (1 - s.wind) * (ads ? 0.0075 : 0.003) + s.supp * (ads ? 0.0065 : 0.002)) * (steady ? 0.12 : 1); sway = lerp(sway, TOUCH ? a * 0.25 : a, Math.min(1, real * 5)); look.sx = (Math.sin(t * 0.9) * 0.6 + Math.sin(t * 2.1 + 1) * 0.4) * sway; look.sy = (Math.sin(t * 1.25 + 2) * 0.7 + Math.sin(t * 2.9) * 0.3) * sway;
     } else look.sx = look.sy = 0;
     if (!s) return; const I = sim.input, on = (a, b) => keys.has(a) || keys.has(b) ? 1 : 0;
     if (sim.myDrone || snow > 0) {                              // your hands are on the controls: your body just crouches there
@@ -5677,7 +5677,7 @@ body.touch{-webkit-touch-callout:none;touch-action:manipulation}
 (() => {
   if (!matchMedia('(pointer:coarse)').matches) return;
   document.body.classList.add('touch');
-  document.querySelector('#menu h1').textContent = 'War Sandbox Mobile';
+  document.querySelector('#menu h1').textContent = 'War Sandbox Mobile v3';
   const sens = document.getElementById('sens').parentNode.firstChild; if (sens.nodeType === 3) sens.textContent = 'Look speed';
   const el = (tag, id, text, parent) => { const e = document.createElement(tag); if (id) e.id = id; if (text) e.textContent = text; parent.appendChild(e); return e; };
   const key = (k, down) => dispatchEvent(new KeyboardEvent(down ? 'keydown' : 'keyup', { key: k }));
